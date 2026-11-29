@@ -14,7 +14,7 @@
 再按 192 / 212 分两档宽度区间（`max-width: 200` / `201–220`）给关键尺寸。
 
 基于主仓库 main HEAD `b640d74`（Vela Translate 1.0.11，code 12）分出，
-本分支版本 `1.1.0-band`（versionCode 13），包名不变 `com.kaoyu666.translate`。
+本分支版本 `1.1.1-band`（versionCode 17），包名不变 `com.kaoyu666.translate`（已同步 main 的 1.0.12–1.0.14）。
 
 ## 改了什么
 
@@ -58,7 +58,7 @@
 - 按钮仍是常驻 DOM + `show` 显隐、放模板最后（引擎铁律：`if` 动态创建的覆盖层按钮会被后创建的层盖住点不到）。
 
 ### 版本
-- `src/manifest.json`：`versionName` `"1.1.0-band"`，`versionCode` 13。
+- `src/manifest.json`：`versionName` `"1.1.1-band"`，`versionCode` 17。
 
 ### 没变的东西
 - 凭据绝不进代码或包：`src/common/baidu.js` 里无 APPID/KEY 硬编码，

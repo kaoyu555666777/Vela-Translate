@@ -23,10 +23,11 @@
               </div>
             </div>
           </div>
-          <!-- 中：文本框（点按弹出输入法） -->
+          <!-- 中：文本框（点按弹出输入法），右侧 × 清空 -->
           <div class="input-line" @click="openKb">
             <text class="input-text" if="{{text !== ''}}">{{ dispText }}</text>
             <text class="input-ph" if="{{text === ''}}">点此输入要翻译的文本</text>
+            <text class="clear-btn" if="{{text !== ''}}" @click="clearText">×</text>
           </div>
           <!-- 中：翻译按钮 -->
           <div class="go-row">
@@ -57,9 +58,11 @@
       <div class="input-line" @click="openKb">
         <text class="input-text" if="{{text !== ''}}">{{ dispText }}</text>
         <text class="input-ph" if="{{text === ''}}">点此输入要翻译的文本</text>
+        <text class="clear-btn" if="{{text !== ''}}" @click="clearText">×</text>
       </div>
     </div>
 
+    <!-- 输入法组件：1.0.12 曾包一层 if 重建组件来换键盘类型，结果键盘打不开，已回退为常驻 -->
     <input-method
       hide="{{ kbHide }}"
       maxlength="5"
@@ -84,6 +87,9 @@
 import prompt from "@system.prompt"
 import router from "@system.router"
 import { translate } from "../../common/baidu.js"
+
+// 点 × 清空时，事件冒泡会顺带触发父级 input-line 的 openKb；置旗挡下这一次，150ms 后自动失效
+let suppressOpenKb = false
 
 // 28px 字体下单字估算宽度（px）：CJK/全角 ≈ 1em，ASCII 字母 ≈ 0.64em，数字 ≈ 0.6em，标点 ≈ 0.54em
 function charW(ch) {
@@ -184,8 +190,10 @@ export default {
   updateDisp() {
     const sw = (global.screenSize && global.screenSize.width) || 466
     // 窄屏：输入行宽 92%（圆屏 76%）；字号 28px→22px，单字估宽按 0.8 折算
+    // 有文本时右侧 × 占宽扣掉：窄屏 × 按钮 32px + 8px 间距 = 40，圆屏 40px + 8px = 48
     const narrow = sw <= 220
-    const avail = sw * (narrow ? 0.92 : 0.76) - 24 - 32
+    const clearW = this.text === "" ? 0 : (narrow ? 40 : 48)
+    const avail = sw * (narrow ? 0.92 : 0.76) - 24 - 32 - clearW
     let out = ""
     let w = 0
     for (let i = this.text.length - 1; i >= 0; i--) {
@@ -229,7 +237,25 @@ export default {
   },
 
   openKb() {
+    if (suppressOpenKb) {
+      suppressOpenKb = false
+      return
+    }
+    // 手环窄屏分支：键盘恒为九键 T9，不读 storage/缓存里的 kbType
+    // （prefs 缓存初始是 QWERTY，app.ux 也不碰它；照搬主分支的 getKbTypeSync 会把键盘切成全键）
+    this.kbType = "T9"
+    global.kbType = "T9"
     this.kbHide = false
+  },
+
+  // 输入框右侧 ×：清空已输入文本（不碰翻译结果），不弹键盘
+  clearText() {
+    this.text = ""
+    this.dispText = ""
+    suppressOpenKb = true
+    setTimeout(function () {
+      suppressOpenKb = false
+    }, 150)
   },
 
   closeKb() {
@@ -401,10 +427,25 @@ scroll {
 }
 
 .input-text {
+  flex: 1;
   font-size: 28px;
   font-weight: bold;
   color: white;
   lines: 1;
+}
+
+/* 输入框右侧 × 清空按钮：原生 text，不占图片资源 */
+.clear-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 100px;
+  background-color: rgba(255, 255, 255, 0.12);
+  color: white;
+  font-size: 30px;
+  line-height: 40px;
+  text-align: center;
+  flex-shrink: 0;
+  margin-left: 8px;
 }
 
 .input-ph {
@@ -524,6 +565,14 @@ scroll {
 
   .input-text {
     font-size: 22px;
+  }
+
+  /* 窄屏 × 清空按钮：32px（行高 44px，40px 太满） */
+  .clear-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 24px;
+    line-height: 32px;
   }
 
   .input-ph {
