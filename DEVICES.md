@@ -15,7 +15,7 @@
 
 ## 本分支改了什么（相对主线 1.0.11，code 12）
 
-版本：`versionName 1.1.0-round`，`versionCode 13`。
+版本：`versionName 1.1.1-round`，`versionCode 17`（已同步 main 的 1.0.12–1.0.14）。
 
 - `src/common/app.css`：新增 480 圆屏覆盖块（`@media (device-type: watch) and (min-width: 475) and (max-width: 485) and (shape: circle)`）：
   - `.rightButton` 的 `left`：302 → 316（480 − 92 − 72，右侧顶栏按钮）。
