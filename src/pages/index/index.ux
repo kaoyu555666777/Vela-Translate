@@ -23,10 +23,11 @@
               </div>
             </div>
           </div>
-          <!-- 中：文本框（点按弹出输入法） -->
+          <!-- 中：文本框（点按弹出输入法），右侧 × 清空 -->
           <div class="input-line" @click="openKb">
             <text class="input-text" if="{{text !== ''}}">{{ dispText }}</text>
             <text class="input-ph" if="{{text === ''}}">点此输入要翻译的文本</text>
+            <text class="clear-btn" if="{{text !== ''}}" @click="clearText">×</text>
           </div>
           <!-- 中：翻译按钮 -->
           <div class="go-row">
@@ -57,9 +58,11 @@
       <div class="input-line" @click="openKb">
         <text class="input-text" if="{{text !== ''}}">{{ dispText }}</text>
         <text class="input-ph" if="{{text === ''}}">点此输入要翻译的文本</text>
+        <text class="clear-btn" if="{{text !== ''}}" @click="clearText">×</text>
       </div>
     </div>
 
+    <!-- 输入法组件：1.0.12 曾包一层 if 重建组件来换键盘类型，结果键盘打不开，已回退为常驻 -->
     <input-method
       hide="{{ kbHide }}"
       maxlength="5"
@@ -82,7 +85,10 @@
 import prompt from "@system.prompt"
 import router from "@system.router"
 import { translate } from "../../common/baidu.js"
-import { loadKbType } from "../../common/prefs.js"
+import { loadKbType, getKbTypeSync } from "../../common/prefs.js"
+
+// 点 × 清空时，事件冒泡会顺带触发父级 input-line 的 openKb；置旗挡下这一次，150ms 后自动失效
+let suppressOpenKb = false
 
 // 28px 字体下单字估算宽度（px）：CJK/全角 ≈ 1em，ASCII 字母 ≈ 0.64em，数字 ≈ 0.6em，标点 ≈ 0.54em
 function charW(ch) {
@@ -186,7 +192,8 @@ export default {
   // 直接写数据字段而不用 computed：输入来自子组件事件，直接绑定最稳。
   updateDisp() {
     const sw = (global.screenSize && global.screenSize.width) || 466
-    const avail = sw * 0.76 - 24 - 32
+    // 有文本时右侧 × 占 48px（40px 按钮 + 8px 间距），显示宽度相应扣掉
+    const avail = sw * 0.76 - 24 - 32 - (this.text === "" ? 0 : 48)
     let out = ""
     let w = 0
     for (let i = this.text.length - 1; i >= 0; i--) {
@@ -230,7 +237,25 @@ export default {
   },
 
   openKb() {
+    if (suppressOpenKb) {
+      suppressOpenKb = false
+      return
+    }
+    // 打开前同步一次键盘类型（onShow 在从设置页返回时不一定触发，不能只靠它）；
+    // 同步读缓存直接打开，不等回调、不重建组件——1.0.12 的回调+重建会让键盘打不开
+    this.kbType = getKbTypeSync()
+    global.kbType = this.kbType
     this.kbHide = false
+  },
+
+  // 输入框右侧 ×：清空已输入文本（不碰翻译结果），不弹键盘
+  clearText() {
+    this.text = ""
+    this.dispText = ""
+    suppressOpenKb = true
+    setTimeout(function () {
+      suppressOpenKb = false
+    }, 150)
   },
 
   closeKb() {
@@ -402,10 +427,25 @@ scroll {
 }
 
 .input-text {
+  flex: 1;
   font-size: 28px;
   font-weight: bold;
   color: white;
   lines: 1;
+}
+
+/* 输入框右侧 × 清空按钮：原生 text，不占图片资源 */
+.clear-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 100px;
+  background-color: rgba(255, 255, 255, 0.12);
+  color: white;
+  font-size: 30px;
+  line-height: 40px;
+  text-align: center;
+  flex-shrink: 0;
+  margin-left: 8px;
 }
 
 .input-ph {

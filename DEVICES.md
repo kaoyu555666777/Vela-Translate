@@ -13,7 +13,7 @@
 | Redmi Watch 6 | 2.07" AMOLED | 432×514 | 方屏 rect |
 
 - 两台是同一块屏，同一套布局同时覆盖。
-- 本分支从主仓库 main `b640d74`（1.0.11，code 12）分出，版本改为 **1.1.0-rect（code 13）**，
+- 本分支从主仓库 main `b640d74`（1.0.11，code 12）分出，版本改为 **1.1.1-rect（code 17）**（已同步 main 的 1.0.12–1.0.14），
   包名不变：`com.kaoyu666.translate`。
 - 390×450 的 Redmi Watch 6 Active 是另一块屏，不在本分支范围。
 
