@@ -1,6 +1,6 @@
 # Vela Translate
 
-小米手表 / 手环上的翻译应用，用百度翻译 API。已适配三种屏幕形态，见 [v1.1.0 发布](https://github.com/kaoyu555666777/Vela-Translate/releases/tag/v1.1.0)（三个安装包在同一个 Release 里）：
+小米手表 / 手环上的翻译应用，使用百度翻译 API。
 
 | 版本 | 机型 | 屏幕 | 分支 |
 | --- | --- | --- | --- |
@@ -8,7 +8,7 @@
 | 1.1.0-rect | Redmi Watch 5 / 6 | 方屏 432×514 | rect-432x514 |
 | 1.1.0-band | 手环 9（192×490）、手环 10（212×520） | 窄屏 | band-192-212 |
 
-注意：S5、Redmi Watch、手环版本均未经真机验证；Redmi Watch 和手环没有官方第三方应用安装渠道。小米 Watch 5 是 Wear OS 手表，不能运行 Vela 应用。
+注意：SRedmi Watch、手环版本未经真机验证。
 
 ## 功能
 
